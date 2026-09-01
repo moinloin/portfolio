@@ -1,45 +1,53 @@
 {
-  "name": "portfolio",
-  "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
-  "scripts": {
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "build:css": "tailwindcss -i ./src/tailwind.css -o ./public/css/tailwind.min.css --minify",
-    "watch:css": "tailwindcss -i ./src/tailwind.css -o ./public/css/tailwind.min.css --watch",
-    "prestart": "npm run build:css",
-    "predev": "npm run build:css",
-    "start": "node server.js",
-    "dev": "nodemon server.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/moinloin/portfolio.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/moinloin/portfolio/issues"
-  },
-  "homepage": "https://github.com/moinloin/portfolio#readme",
-  "dependencies": {
-    "compression": "^1.8.0",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "helmet": "^8.1.0",
-    "morgan": "^1.10.0"
-  },
-  "devDependencies": {
-    "eslint": "^10.3.0",
-    "globals": "^17.6.0",
-    "jest": "^30.3.0",
-    "nodemon": "^3.1.14",
-    "supertest": "^7.2.2",
-    "tailwindcss": "^3.4.19"
-  }
+	"name": "portfolio",
+	"private": true,
+	"version": "2.0.0",
+	"description": "Personal portfolio — SvelteKit + TypeScript + Three.js",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"start": "node build/index.js",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "prettier --check . && eslint .",
+		"lint:fix": "prettier --write . && eslint . --fix",
+		"format": "prettier --write .",
+		"test:unit": "vitest",
+		"test": "npm run test:unit -- --run"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/moinloin/portfolio.git"
+	},
+	"license": "ISC",
+	"bugs": {
+		"url": "https://github.com/moinloin/portfolio/issues"
+	},
+	"homepage": "https://github.com/moinloin/portfolio#readme",
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@sveltejs/adapter-node": "^5.5.4",
+		"@sveltejs/kit": "^2.63.0",
+		"@sveltejs/vite-plugin-svelte": "^7.1.2",
+		"@types/node": "^25.9.2",
+		"@types/three": "^0.184.1",
+		"eslint": "^10.4.1",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.19.0",
+		"globals": "^17.6.0",
+		"playwright-core": "^1.60.0",
+		"prettier": "^3.8.3",
+		"prettier-plugin-svelte": "^4.1.0",
+		"sass-embedded": "^1.100.0",
+		"svelte": "^5.56.1",
+		"svelte-check": "^4.6.0",
+		"three": "^0.184.0",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.60.1",
+		"vite": "^8.0.16",
+		"vitest": "^4.1.8"
+	}
 }

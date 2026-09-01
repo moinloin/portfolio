@@ -1,48 +1,43 @@
-const globals = require("globals");
+import prettier from 'eslint-config-prettier';
+import path from 'node:path';
+import js from '@eslint/js';
+import svelte from 'eslint-plugin-svelte';
+import { defineConfig, includeIgnoreFile } from 'eslint/config';
+import globals from 'globals';
+import ts from 'typescript-eslint';
 
-module.exports = [
-    {
-        ignores: ["node_modules/**", "coverage/**", "**/*.min.js", "public/libs/**"]
-    },
-    {
-        files: ["**/*.js"],
-        languageOptions: {
-            ecmaVersion: "latest",
-            sourceType: "module",
-            globals: {
-                ...globals.node,
-                ...globals.es2021,
-                ...globals.jest
-            }
-        },
-        rules: {
-            "indent": ["error", 4],
-            "linebreak-style": ["error", "unix"],
-            "quotes": ["error", "double"],
-            "semi": ["error", "always"],
-            "no-unused-vars": ["warn"],
-            "no-console": "off"
-        }
-    },
-    {
-        files: ["public/**/*.js"],
-        languageOptions: {
-            globals: {
-                ...globals.browser,
-                THREE: "readonly"
-            }
-        }
-    },
-    {
-        files: ["public/js/lib/image-to-ascii.js"],
-        rules: {
-            "no-unused-vars": "off"
-        }
-    },
-    {
-        files: ["server.js", "__tests__/**/*.js", "jest/**/*.js", "*.config.js"],
-        languageOptions: {
-            sourceType: "script"
-        }
-    }
-];
+const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
+
+export default defineConfig(
+	includeIgnoreFile(gitignorePath),
+	js.configs.recommended,
+	ts.configs.recommended,
+	svelte.configs.recommended,
+	prettier,
+	svelte.configs.prettier,
+	{
+		languageOptions: { globals: { ...globals.browser, ...globals.node } },
+		rules: {
+			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
+			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
+			'no-undef': 'off'
+		}
+	},
+	{
+		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				extraFileExtensions: ['.svelte'],
+				parser: ts.parser
+			}
+		}
+	},
+	{
+		// Override or add rule settings here, such as:
+		rules: {
+			// Single-page site: all hrefs are external links, SvelteKit's resolve() does not apply.
+			'svelte/no-navigation-without-resolve': 'off'
+		}
+	}
+);

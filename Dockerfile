@@ -6,8 +6,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build:css \
-    && npm prune --omit=dev
+RUN npm run build
 
 FROM node:26-alpine
 
@@ -15,9 +14,10 @@ RUN apk upgrade --no-cache
 
 WORKDIR /app
 
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --chown=node:node . .
-COPY --from=build --chown=node:node /app/public/css/tailwind.min.css ./public/css/tailwind.min.css
+# The adapter-node output is self-contained (no runtime dependencies);
+# package.json is needed for "type": "module".
+COPY --from=build --chown=node:node /app/build ./build
+COPY --chown=node:node package.json ./
 
 ARG VERSION=unknown
 ARG NODE_ENV=production
@@ -33,4 +33,4 @@ USER node
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD node -e "fetch('http://localhost:' + (process.env.PORT || 8080) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["node", "/app/server.js"]
+CMD ["node", "build/index.js"]

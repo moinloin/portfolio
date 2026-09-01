@@ -1,6 +1,7 @@
 node_modules
+.svelte-kit
+build
 npm-debug.log
-public/css/tailwind.min.css
 Dockerfile
 .dockerignore
 .git
@@ -9,10 +10,6 @@ README.md
 .env
 .env.local
 .env.*.local
-__tests__
-jest.config.js
 coverage
 .github
-*.test.js
-*.spec.js
 old

@@ -1,135 +1,100 @@
 # portfolio
 
 ## Overview
-This is a fully custom-built personal portfolio website developed using **Node.js**, with **Docker** and **CI/CD** integration. The website serves as a dynamic and interactive platform to showcase projects, creative work, and professional expertise. It highlights technical skills, personal projects, and achievements in a well-structured and engaging manner.
 
-## Features
-- **Custom-built with Node.js** for a flexible and efficient backend
-- **Dockerized** for seamless deployment across environments
-- **CI/CD Integration** ensuring automated builds, testing, and deployments
-- **Automated Testing** with Jest and Supertest for reliability
-- **Environment Configuration** with dotenv for flexible deployment settings
-- **Performance Optimized** for fast load times and responsive animations
-- **Hardware-accelerated transitions** for smooth, stutter-free user interactions
-- **Custom cursor implementation** with fluid movement and interactive feedback
-- **Responsive Design** for an optimal user experience across all devices
-- **Interactive and Engaging UI** providing smooth navigation and dynamic content
-- **Cloud Hosting** for reliable and scalable deployment
-- **Privacy-Focused Analytics** using Umami for user insights without compromising privacy
+Personal portfolio website built with **SvelteKit**, **TypeScript** and **Three.js**, with **Docker** and **CI/CD** integration. The site is a single interactive WebGL experience: a scroll-driven ASCII-rendered Three.js scene with poster/video galleries, shader backgrounds and typographic effects.
 
-## Technologies Used
-- **Node.js** - Backend development (Node 20)
-- **Express** - Web framework
-- **Docker** - Containerization
-- **GitHub Actions** - CI/CD pipeline with automated testing
-- **Jest & Supertest** - Testing framework
-- **Caddy** - Reverse proxy and server optimization
-- **HTML5, CSS3, JavaScript** - Frontend development
-- **RequestAnimationFrame API** - Smooth animations and transitions
-- **CSS Hardware Acceleration** - Enhanced performance for animations
-- **DigitalOcean** - Cloud hosting solutions
-- **Umami** - Privacy-friendly analytics for tracking user interactions
+## Tech Stack
+
+- **SvelteKit 2 / Svelte 5 (runes)** — application framework, server-side rendering via `@sveltejs/adapter-node`
+- **TypeScript (strict)** — across the entire codebase, including the Three.js engine
+- **Three.js** — bundled from npm (no CDN), powering the ASCII-rendered scene, galleries and the GLSL shader background
+- **SCSS** — design tokens plus component-scoped styles compiled by Svelte into minimal hashed classes
+- **Vite 8** — build tool; GLSL shaders are imported as `?raw` assets
+- **Vitest** — unit tests for endpoints and project data
+- **ESLint + Prettier + svelte-check** — linting, formatting and type checking
+- **Docker** — multi-stage Alpine image, runs as non-root with a healthcheck
+- **GitHub Actions** — test, lint, audit, Trivy scan, blue-green deployment
+- **Caddy / DigitalOcean** — reverse proxy and hosting
+- **Umami** — privacy-friendly analytics
 
 ## Project Structure
+
 ```
-portfolio-website/
-│
-├── .github/                # GitHub Actions workflows
-│   └── workflows/
-│       └── deploy.yml      # CI/CD pipeline definition
-│
-├── __tests__/              # Test files
-│   ├── server.test.js      # API endpoint tests
-│   └── static.test.js      # Static asset tests
-│
-├── jest/                   # Jest configuration
-│   └── setup-env.js        # Test environment setup
-│
-├── public/                 # Static assets
-│   ├── css/                # Stylesheets
-│   ├── js/                 # Client-side JavaScript
-│   ├── views/              # HTML templates
-│   └── images/             # Image assets
-│
-├── .dockerignore           # Docker ignore file
-├── .env                    # Environment variables (not in Git)
-├── .gitignore              # Git ignore file
-├── Dockerfile              # Docker container definition
-├── jest.config.js          # Jest configuration
-├── package.json            # Dependencies and scripts
-├── README.md               # Project documentation
-└── server.js               # Main application entry point
+portfolio/
+├── .github/workflows/deploy.yml   # CI/CD pipeline
+├── src/
+│   ├── app.html                   # HTML shell (fonts, favicon, analytics)
+│   ├── hooks.server.ts            # Security headers (helmet replacement)
+│   ├── lib/
+│   │   ├── components/            # Svelte components (nav, grid, modal, header…)
+│   │   ├── data/projects.ts       # Typed project data (baked in at build time)
+│   │   ├── effects/               # Typewriter scramble + magnetic letters
+│   │   ├── stores/modal.svelte.ts # Modal state (Svelte 5 runes)
+│   │   ├── styles/                # SCSS tokens + global styles
+│   │   └── three/                 # Three.js engine (scene, galleries, shaders…)
+│   └── routes/
+│       ├── +page.svelte           # The page
+│       ├── health/+server.ts      # GET /health → "OK"
+│       ├── version/+server.ts     # GET /version → { version }
+│       └── [...path]/             # 404 for assets, redirect to / otherwise
+├── static/                        # Images, videos, robots.txt
+├── Dockerfile
+└── vite.config.ts                 # Kit config, adapter, CSP, Vitest
 ```
 
-## Installation and Setup
+## Development
 
 ### Prerequisites
-- Node.js 20 or higher
-- npm or yarn
-- Docker (optional, for containerization)
-- Git
+
+- Node.js 26 or higher
+- npm
 
 ### Local Development
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/portfolio.git
-   cd portfolio
-   ```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env` file:
-   ```
-   PORT=8080
-   NODE_ENV=development
-   ```
-
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-5. Open your browser and navigate to `http://localhost:8080`
-
-### Running Tests
 ```bash
-npm test                # Run all tests
-npm run test:watch      # Run tests in watch mode
-npm run test:coverage   # Run tests with coverage report
+npm install
+npm run dev          # dev server on http://localhost:5173
 ```
 
-### Docker Deployment
-1. Build the Docker image:
-   ```bash
-   docker build -t portfolio:latest .
-   ```
+### Quality Checks
 
-2. Run the container:
-   ```bash
-   docker run -p 8080:8080 -e NODE_ENV=production portfolio:latest
-   ```
+```bash
+npm test             # Vitest unit tests
+npm run check        # svelte-check (TypeScript)
+npm run lint         # Prettier + ESLint
+npm run format       # auto-format
+```
+
+### Production Build
+
+```bash
+npm run build        # builds the Node server into ./build
+npm start            # serves on PORT (default 3000, Docker sets 8080)
+```
+
+## Docker
+
+```bash
+docker build -t portfolio:latest .
+docker run -p 8080:8080 portfolio:latest
+```
+
+The container exposes `/health` for the Docker healthcheck and `/version` (set via the `VERSION` build arg).
+
+> Note: static assets are pre-compressed (gzip/brotli) at build time and served accordingly. Dynamic HTML compression and request logging are handled by the Caddy reverse proxy in production.
 
 ## CI/CD Pipeline
-This project uses GitHub Actions for continuous integration and deployment:
 
-1. On push to the main branch, the CI/CD pipeline:
-   - Runs tests to ensure code quality
-   - Builds a Docker image with the current version
-   - Implements blue-green deployment strategy for zero-downtime updates
-   - Deploys to the production server
+On push to `main`, GitHub Actions:
 
-## Recent Improvements
-- Upgraded to Node.js 20 for better performance
-- Added automated testing with Jest
-- Implemented environment configuration with dotenv
-- Enhanced CI/CD pipeline with testing integration
-- Added blue-green deployment for zero-downtime updates
-- Optimized image loading for high-resolution displays
-- Enhanced transition animations between content sections
-- Implemented hardware acceleration for smoother cursor movement
-- Improved cross-project navigation with fluid transitions
-- Refactored CSS for better maintainability and performance
-- Implemented efficient event handling for smoother interactions
+1. Runs tests (Vitest), lint (Prettier + ESLint) and svelte-check
+2. Runs an npm security audit
+3. Builds the Docker image and scans it with Trivy
+4. Deploys to production with a blue-green strategy for zero-downtime updates
+
+## Security
+
+- Content-Security-Policy generated by SvelteKit (nonce-based, configured in `vite.config.ts`)
+- Security headers (HSTS, X-Frame-Options, etc.) set in `src/hooks.server.ts`
+- Non-root Docker container, image scanning in CI

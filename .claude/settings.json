@@ -1,0 +1,33 @@
+{
+	"permissions": {
+		"allow": [
+			"WebSearch",
+			"Bash(npm test)",
+			"Bash(npm test:*)",
+			"Bash(npm run lint)",
+			"Bash(npm run lint:*)",
+			"Bash(npm run check)",
+			"Bash(npm run check:*)",
+			"Bash(npm run build)",
+			"Bash(npm run format)",
+			"Bash(npx prettier:*)",
+			"Bash(npx vitest:*)",
+			"Bash(npx eslint:*)",
+			"Bash(npx svelte-check:*)"
+		]
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.sh\"",
+						"timeout": 30
+					}
+				]
+			}
+		]
+	}
+}

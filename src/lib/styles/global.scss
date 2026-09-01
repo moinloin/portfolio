@@ -1,0 +1,224 @@
+@use 'tokens';
+
+/* ---------------------------------------------------------------------------
+ * Reset — replaces the parts of the Tailwind preflight the old site relied on.
+ * ------------------------------------------------------------------------- */
+
+*,
+::before,
+::after {
+	box-sizing: border-box;
+}
+
+html {
+	line-height: 1.5;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+	font-family: var(--font-wide);
+	min-height: 100vh;
+	overflow-x: hidden;
+	overflow-y: auto;
+	background-color: var(--color-white);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-size: inherit;
+	font-weight: inherit;
+	margin: 0;
+}
+
+p {
+	margin: 0;
+}
+
+ul,
+ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+a {
+	color: inherit;
+	text-decoration: inherit;
+}
+
+img,
+video {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background-color: transparent;
+	background-image: none;
+	padding: 0;
+	border: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-extrawide);
+}
+
+/* ---------------------------------------------------------------------------
+ * Three.js canvases (created at runtime, outside any component)
+ * ------------------------------------------------------------------------- */
+
+canvas {
+	image-rendering: -moz-crisp-edges;
+	image-rendering: -webkit-crisp-edges;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+
+	-webkit-font-smoothing: none;
+	-moz-osx-font-smoothing: grayscale;
+
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+	transform: translateZ(0);
+	-webkit-transform: translateZ(0);
+	transition: opacity var(--transition-smooth) var(--ease-in-out);
+}
+
+#ascii-effect {
+	pointer-events: none;
+	transition: opacity var(--transition-smooth) var(--ease-in-out);
+}
+
+#shader-canvas {
+	opacity: var(--opacity-shader-canvas) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Shared project-link styles (projects nav + sidebar)
+ * ------------------------------------------------------------------------- */
+
+.project-link {
+	position: relative;
+	display: inline-block;
+	letter-spacing: 0.01em;
+	color: var(--color-black);
+	opacity: 0.5;
+	font-weight: 300;
+	font-family: var(--font-wide);
+	transition: all var(--transition-medium) var(--ease-custom);
+	cursor: pointer;
+	font-size: 1.3rem;
+	padding: 0.2rem 0;
+	border: none;
+	background: transparent;
+	border-bottom: 1px solid transparent;
+	text-decoration: none;
+	overflow: hidden;
+}
+
+.top-project-link {
+	font-size: 1.1rem;
+	opacity: 0.6;
+	display: inline-block;
+	margin-bottom: 1rem;
+	padding: 0 0 0.2rem 0;
+	cursor: pointer;
+	line-height: 1;
+	vertical-align: baseline;
+}
+
+.typewriter-char {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	line-height: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+ * Loading spinner (modal)
+ * ------------------------------------------------------------------------- */
+
+.loading-spinner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 40px;
+	height: 40px;
+	border: 2px solid var(--color-border-light);
+	border-top-color: var(--color-black);
+	border-radius: var(--radius-full);
+	animation: spin var(--transition-animation) linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+ * Keyframes referenced from inline styles or runtime-created elements
+ * ------------------------------------------------------------------------- */
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 20px, 0);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@keyframes spin {
+	to {
+		transform: translate3d(-50%, -50%, 0) rotate(360deg);
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Mobile overrides for shared classes
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: 767px) and (orientation: portrait) {
+	.project-link {
+		font-size: 0.9rem;
+		padding: 0.1rem 0;
+		pointer-events: auto !important;
+		position: relative;
+		z-index: 62;
+	}
+
+	.top-project-link {
+		font-size: 0.85rem;
+		pointer-events: auto !important;
+		position: relative;
+		z-index: 62;
+	}
+}
+
+@media (max-width: 932px) and (orientation: landscape) {
+	.project-link {
+		font-size: 0.95rem;
+		pointer-events: auto !important;
+		position: relative;
+		z-index: 62;
+	}
+
+	.top-project-link {
+		font-size: 0.85rem;
+		pointer-events: auto !important;
+		position: relative;
+		z-index: 62;
+	}
+}
